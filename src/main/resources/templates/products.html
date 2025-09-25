@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Luxury Shopping Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/products.css}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">
+                    <i class="fas fa-gem"></i>
+                    <span>Luxury Pro</span>
+                </a>
+            </div>
+            
+            <div class="nav-menu" id="nav-menu">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/products" class="nav-link active">Dresses</a>
+                <a href="/products?category=JEWELRY" class="nav-link">Jewelry</a>
+                <a href="/products?category=ACCESSORIES" class="nav-link">Accessories</a>
+                <a href="/about" class="nav-link">About</a>
+                <a href="/contact" class="nav-link">Contact</a>
+            </div>
+            
+            <div class="nav-actions">
+                <div class="search-box">
+                    <input type="text" placeholder="Search luxury items..." id="search-input" th:value="${searchQuery}">
+                    <i class="fas fa-search"></i>
+                </div>
+                <a href="/cart" class="nav-icon cart-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a>
+                <a href="/profile" class="nav-icon">
+                    <i class="fas fa-user"></i>
+                </a>
+                <div class="mobile-menu-toggle" id="mobile-menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="/">Home</a>
+                <span>/</span>
+                <span>Products</span>
+            </div>
+            <h1 class="page-title">Luxury Collection</h1>
+            <p class="page-subtitle">Discover our exquisite range of fashion and jewelry</p>
+        </div>
+    </section>
+
+    <!-- Filters and Products Section -->
+    <section class="products-section">
+        <div class="container">
+            <div class="products-layout">
+                <!-- Filters Sidebar -->
+                <aside class="filters-sidebar">
+                    <div class="filters-header">
+                        <h3>Filters</h3>
+                        <button class="clear-filters-btn" id="clear-filters">Clear All</button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Category</h4>
+                        <div class="filter-options">
+                            <label class="filter-option" th:each="category : ${categories}">
+                                <input type="radio" name="category" th:value="${category}" th:checked="${param.category == category}">
+                                <span th:text="${#strings.capitalizeWords(category.name().toLowerCase().replace('_', ' '))}">Category</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Subcategory</h4>
+                        <div class="filter-options">
+                            <label class="filter-option" th:each="subcategory : ${subcategories}">
+                                <input type="radio" name="subcategory" th:value="${subcategory}" th:checked="${param.subcategory == subcategory}">
+                                <span th:text="${#strings.capitalizeWords(subcategory.name().toLowerCase().replace('_', ' '))}">Subcategory</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Price Range</h4>
+                        <div class="price-range">
+                            <div class="price-inputs">
+                                <input type="number" placeholder="Min" name="minPrice" th:value="${param.minPrice}">
+                                <span>-</span>
+                                <input type="number" placeholder="Max" name="maxPrice" th:value="${param.maxPrice}">
+                            </div>
+                            <div class="price-slider">
+                                <input type="range" min="0" max="5000" value="0" class="price-min">
+                                <input type="range" min="0" max="5000" value="5000" class="price-max">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Color</h4>
+                        <div class="color-options">
+                            <div class="color-option" data-color="black">
+                                <div class="color-circle" style="background: #000;"></div>
+                                <span>Black</span>
+                            </div>
+                            <div class="color-option" data-color="white">
+                                <div class="color-circle" style="background: #fff; border: 1px solid #ddd;"></div>
+                                <span>White</span>
+                            </div>
+                            <div class="color-option" data-color="gold">
+                                <div class="color-circle" style="background: #D4AF37;"></div>
+                                <span>Gold</span>
+                            </div>
+                            <div class="color-option" data-color="silver">
+                                <div class="color-circle" style="background: #C0C0C0;"></div>
+                                <span>Silver</span>
+                            </div>
+                            <div class="color-option" data-color="red">
+                                <div class="color-circle" style="background: #ff0000;"></div>
+                                <span>Red</span>
+                            </div>
+                            <div class="color-option" data-color="blue">
+                                <div class="color-circle" style="background: #0000ff;"></div>
+                                <span>Blue</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Size</h4>
+                        <div class="filter-options">
+                            <label class="filter-option" th:each="size : ${sizes}">
+                                <input type="radio" name="size" th:value="${size}" th:checked="${param.size == size}">
+                                <span th:text="${size}">Size</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Brand</h4>
+                        <div class="filter-options">
+                            <input type="text" placeholder="Search brands..." name="brand" th:value="${param.brand}">
+                        </div>
+                    </div>
+                    
+                    <button class="apply-filters-btn" id="apply-filters">Apply Filters</button>
+                </aside>
+                
+                <!-- Products Grid -->
+                <main class="products-main">
+                    <div class="products-header">
+                        <div class="products-count">
+                            <span th:text="${products.totalElements} + ' products found'">24 products found</span>
+                        </div>
+                        <div class="products-sort">
+                            <select id="sort-select">
+                                <option value="name">Sort by Name</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="rating">Highest Rated</option>
+                                <option value="newest">Newest First</option>
+                            </select>
+                        </div>
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="grid">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button class="view-btn" data-view="list">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="products-grid" id="products-grid" th:if="${products != null and !products.empty}">
+                        <div class="product-card" th:each="product : ${products.content}">
+                            <div class="product-image-container">
+                                <img th:src="${product.imageUrl}" th:alt="${product.name}" class="product-image">
+                                <div class="product-overlay">
+                                    <div class="product-actions">
+                                        <button class="action-btn wishlist-btn" th:data-product-id="${product.id}">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                        <button class="action-btn quick-view-btn" th:data-product-id="${product.id}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn add-to-cart-btn" th:data-product-id="${product.id}">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="product-badges">
+                                    <span class="badge sale-badge" th:if="${product.isOnSale}">Sale</span>
+                                    <span class="badge new-badge" th:if="${product.isNewArrival}">New</span>
+                                    <span class="badge featured-badge" th:if="${product.isFeatured}">Featured</span>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name" th:text="${product.name}">Product Name</h3>
+                                <p class="product-brand" th:text="${product.brand}">Brand</p>
+                                <div class="product-price">
+                                    <span class="current-price" th:text="${'$' + product.price}">$299.99</span>
+                                    <span class="original-price" th:if="${product.isOnSale}" th:text="${'$' + product.originalPrice}">$399.99</span>
+                                </div>
+                                <div class="product-rating" th:if="${product.averageRating > 0}">
+                                    <div class="stars">
+                                        <i class="fas fa-star" th:each="i : ${#numbers.sequence(1, 5)}" 
+                                           th:class="${i <= product.averageRating} ? 'fas fa-star' : 'far fa-star'"></i>
+                                    </div>
+                                    <span class="rating-count" th:text="'(' + ${product.reviewCount} + ')'">(12)</span>
+                                </div>
+                                <div class="product-sizes" th:if="${product.category.name() == 'DRESSES'}">
+                                    <span class="size-label">Sizes:</span>
+                                    <span class="sizes" th:text="${product.size}">M, L, XL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- No products message -->
+                    <div class="no-products" th:if="${products == null or products.empty}">
+                        <div class="no-products-content">
+                            <i class="fas fa-search"></i>
+                            <h3>No products found</h3>
+                            <p>Try adjusting your filters or search terms</p>
+                            <button class="btn btn-primary" onclick="clearAllFilters()">Clear Filters</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination" th:if="${products != null and products.totalPages > 1}">
+                        <button class="pagination-btn" th:if="${products.hasPrevious()}" 
+                                th:onclick="'window.location.href=\'/products?page=' + ${products.number - 1} + '\''">
+                            <i class="fas fa-chevron-left"></i>
+                            Previous
+                        </button>
+                        
+                        <div class="pagination-numbers">
+                            <span th:each="pageNum : ${#numbers.sequence(0, products.totalPages - 1)}" 
+                                  th:if="${pageNum >= products.number - 2 and pageNum <= products.number + 2}">
+                                <button class="pagination-number" 
+                                        th:class="${pageNum == products.number} ? 'active' : ''"
+                                        th:onclick="'window.location.href=\'/products?page=' + ${pageNum} + '\''"
+                                        th:text="${pageNum + 1}">1</button>
+                            </span>
+                        </div>
+                        
+                        <button class="pagination-btn" th:if="${products.hasNext()}" 
+                                th:onclick="'window.location.href=\'/products?page=' + ${products.number + 1} + '\''">
+                            Next
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Luxury Pro</h3>
+                    <p>Your destination for elegant fashion and fine jewelry. Crafted with passion, designed for perfection.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="/products">All Products</a></li>
+                        <li><a href="/products?category=DRESSES">Dresses</a></li>
+                        <li><a href="/products?category=JEWELRY">Jewelry</a></li>
+                        <li><a href="/products?category=ACCESSORIES">Accessories</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="/contact">Contact Us</a></li>
+                        <li><a href="/shipping">Shipping Info</a></li>
+                        <li><a href="/returns">Returns</a></li>
+                        <li><a href="/size-guide">Size Guide</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/careers">Careers</a></li>
+                        <li><a href="/privacy">Privacy Policy</a></li>
+                        <li><a href="/terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Luxury Pro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+        <div class="mobile-menu">
+            <div class="mobile-menu-header">
+                <h3>Menu</h3>
+                <button class="mobile-menu-close" id="mobile-menu-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="mobile-nav">
+                <a href="/" class="mobile-nav-link">Home</a>
+                <a href="/products" class="mobile-nav-link">Dresses</a>
+                <a href="/products?category=JEWELRY" class="mobile-nav-link">Jewelry</a>
+                <a href="/products?category=ACCESSORIES" class="mobile-nav-link">Accessories</a>
+                <a href="/about" class="mobile-nav-link">About</a>
+                <a href="/contact" class="mobile-nav-link">Contact</a>
+            </nav>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/products.js}"></script>
+</body>
+</html>
